@@ -1,0 +1,11 @@
+Global Rules
+
+1. Refer to @CLAUDE.md in every starting messsage for context on the project
+
+2. Always use the --c7 context 7 MCP to understand the best way to implement
+
+3. The Entire project is hosted in a Docker container, when working on the frontend to restart run "docker-compose restart frontend" 
+
+4. Use Todo List tool calls throughout your processing
+
+5. Use the Playwright MCP at the start and the end to confirm the state

@@ -1,0 +1,106 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: heartsync
+      POSTGRES_USER: heartsync_user
+      POSTGRES_PASSWORD: heartsync_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - heartsync-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heartsync_user -d heartsync"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Ollama Service (CPU Version)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    networks:
+      - heartsync-network
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    profiles: ["cpu"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Model Download Service for Ollama
+  ollama-pull:
+    image: ollama/ollama:latest
+    networks:
+      - heartsync-network
+    container_name: ollama-pull-models
+    volumes:
+      - ollama_storage:/root/.ollama
+    entrypoint: /bin/sh
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    command:
+      - "-c"
+      - "sleep 10; ollama pull llama3.2; ollama pull nomic-embed-text"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    profiles: ["cpu"]
+    restart: "no"
+
+  # FastAPI Backend
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://heartsync_user:heartsync_pass@postgres:5432/heartsync
+      SECRET_KEY: your-secret-key-change-in-production
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      # LLM Backend Configuration
+      LLM_BACKEND: ${LLM_BACKEND:-openai}
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: llama3.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - heartsync-network
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Next.js Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: your-nextauth-secret-change-in-production
+    networks:
+      - heartsync-network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+networks:
+  heartsync-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  ollama_storage:
