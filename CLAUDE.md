@@ -44,7 +44,6 @@ eve/
 │   │   │   ├── login/page.tsx      # Login page
 │   │   │   └── globals.css         # Global styles
 │   │   ├── components/
-│   │   │   ├── Avatar3D.tsx        # 3D avatar component
 │   │   │   ├── ChatInterface.tsx   # Chat UI component
 │   │   │   ├── ClientOnly.tsx      # Client-side wrapper
 │   │   │   ├── ErrorBoundary.tsx   # Error handling
@@ -70,9 +69,6 @@ eve/
 ├── docker.env                       # Docker environment
 ├── CLAUDE.md                        # This file
 ├── _Docs/                           # Documentation files
-│   ├── README.md                   # Project documentation
-│   ├── OLLAMA_USAGE.md             # Ollama setup guide
-│   └── OLLAMA_QDRANT_IMPLEMENTATION_GUIDE.md # Advanced AI guide
 ```
 
 ### Tech Stack
@@ -98,7 +94,6 @@ eve/
   - Three.js 0.160.0 (specific version for compatibility)
   - @react-three/drei 9.88.17 (3D utilities)
   - Ammo.js (physics simulation)
-  - @react-spring/three (animation)
 - **State Management**: Zustand 4.4.7
 - **Styling**: Tailwind CSS 3.3.6
 - **Authentication**: NextAuth.js 4.24.5
@@ -111,9 +106,7 @@ eve/
 
 ### 3D Avatar System
 - React Three Fiber with orbital controls
-- Emotion-based color changes and animations
-- Performance optimized with useFrame hooks
-- Soft body physics simulation with Ammo.js
+- Soft body physics simulation with Ammo.js for "jiggle" effects
 - Dynamic material effects with MeshDistortMaterial
 
 ### Soft Body Physics Implementation
@@ -122,14 +115,10 @@ eve/
 ```
 AmmoPhysicsProvider
 └── SoftBodySphere
-    ├── Physics Simulation
-    │   ├── btSoftBodyRigidBodyCollisionConfiguration
-    │   ├── btSoftRigidDynamicsWorld
-    │   └── btDefaultSoftBodySolver
-    └── Visual Effects
-        ├── MeshDistortMaterial
-        ├── Environment Lighting
-        └── React Spring Animations
+    └── Physics Simulation
+        ├── btSoftBodyRigidBodyCollisionConfiguration
+        ├── btSoftRigidDynamicsWorld
+        └── btDefaultSoftBodySolver
 ```
 
 #### Key Components
@@ -137,34 +126,12 @@ AmmoPhysicsProvider
 **AmmoPhysicsProvider**:
 - Context provider for Ammo.js physics world
 - Manages physics simulation lifecycle
-- Handles soft body registration and cleanup
-- Runs physics simulation at 60 FPS
+- Handles soft body registration
 
 **SoftBodySphere**:
-- Implements soft body physics with Ammo.js
+- Implements a soft body sphere with "jiggle" physics using Ammo.js
 - High-resolution sphere geometry (64 segments)
 - Dynamic vertex deformation
-- Periodic jiggle animations
-- Environment-aware materials
-
-#### Visual Effects
-- **Material Properties**:
-  - Clearcoat: 0.8 (glossy finish)
-  - Metalness: 0.2 (subtle metallic sheen)
-  - Roughness: 0.3 (semi-polished look)
-  - Distortion: 0.4 (organic deformation)
-
-- **Animation Effects**:
-  - Constant slow rotation
-  - Periodic jiggle every 4 seconds
-  - Wave-like ripple propagation
-  - Scale pulsing with React Spring
-
-- **Lighting Setup**:
-  - Ambient light (intensity: 0.8)
-  - Point light for highlights
-  - Spot light for dramatic shadows
-  - Environment map (sunset preset)
 
 #### Physics Configuration
 ```typescript
@@ -175,12 +142,5 @@ sbConfig.set_kDP(0.01)         // Damping
 sbConfig.set_kDF(0.5)          // Dynamic friction
 sbConfig.set_kMT(0.8)          // Material stiffness
 ```
-
-#### Performance Optimization
-- Efficient vertex updates using TypedArrays
-- Optimized physics step timing (1/60 sec)
-- Geometry normal recalculation only when needed
-- Batched force applications for ripple effects
-- Memory cleanup on component unmount
 
 [Rest of the file remains unchanged]

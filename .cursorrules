@@ -1,6 +1,6 @@
 Global Rules
 
-1. Refer to @CLAUDE.md in every starting messsage for context on the project
+1. Refer to @CLAUDE.md in every starting messsage for context on the project and its directories
 
 2. Always use the --c7 context 7 MCP to understand the best way to implement
 
@@ -8,4 +8,4 @@ Global Rules
 
 4. Use Todo List tool calls throughout your processing
 
-5. Use the Playwright MCP at the start and the end to confirm the state
+5. Use the Playwright MCP at the start and the end to confirm the state along with the docker restart frontend

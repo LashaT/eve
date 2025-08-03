@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react'
 import * as THREE from 'three'
 
 declare const Ammo: any
@@ -26,73 +26,58 @@ interface AmmoPhysicsProviderProps {
 
 export function AmmoPhysicsProvider({ children }: AmmoPhysicsProviderProps) {
   const [physicsWorld, setPhysicsWorld] = useState<any>(null)
-  const [softBodies, setSoftBodies] = useState<any[]>([])
 
   useEffect(() => {
-    // Initialize Ammo.js
     const initPhysics = async () => {
-      // Load Ammo.js
-      await new Promise<void>((resolve) => {
-        if (typeof Ammo === 'function') {
-          Ammo().then(() => resolve())
-        } else {
-          const script = document.createElement('script')
-          script.src = 'https://cdn.jsdelivr.net/npm/ammo.js@latest/ammo.js'
-          script.async = true
-          script.onload = () => {
-            Ammo().then(() => resolve())
-          }
-          document.body.appendChild(script)
-        }
-      })
+      if (typeof Ammo === 'function') {
+        await Ammo()
 
-      // Create physics world
-      const collisionConfiguration = new Ammo.btSoftBodyRigidBodyCollisionConfiguration()
-      const dispatcher = new Ammo.btCollisionDispatcher(collisionConfiguration)
-      const broadphase = new Ammo.btDbvtBroadphase()
-      const solver = new Ammo.btSequentialImpulseConstraintSolver()
-      const softBodySolver = new Ammo.btDefaultSoftBodySolver()
-      
-      const world = new Ammo.btSoftRigidDynamicsWorld(
-        dispatcher,
-        broadphase,
-        solver,
-        collisionConfiguration,
-        softBodySolver
-      )
+        const collisionConfiguration = new Ammo.btSoftBodyRigidBodyCollisionConfiguration()
+        const dispatcher = new Ammo.btCollisionDispatcher(collisionConfiguration)
+        const broadphase = new Ammo.btDbvtBroadphase()
+        const solver = new Ammo.btSequentialImpulseConstraintSolver()
+        const softBodySolver = new Ammo.btDefaultSoftBodySolver()
+        
+        const world = new Ammo.btSoftRigidDynamicsWorld(
+          dispatcher,
+          broadphase,
+          solver,
+          collisionConfiguration,
+          softBodySolver
+        )
 
-      world.setGravity(new Ammo.btVector3(0, -9.8, 0))
-      world.getWorldInfo().set_m_gravity(new Ammo.btVector3(0, -9.8, 0))
+        world.setGravity(new Ammo.btVector3(0, -9.8, 0))
+        world.getWorldInfo().set_m_gravity(new Ammo.btVector3(0, -9.8, 0))
 
-      setPhysicsWorld(world)
+        setPhysicsWorld(world)
+      }
     }
 
     initPhysics()
 
     return () => {
-      // Cleanup physics world
       if (physicsWorld) {
         Ammo.destroy(physicsWorld)
       }
     }
-  }, [])
+  }, [physicsWorld])
 
-  const addSoftBody = (softBody: any) => {
+  const addSoftBody = useCallback((softBody: any) => {
     if (physicsWorld) {
       physicsWorld.addSoftBody(softBody, 1, -1)
-      setSoftBodies((prev) => [...prev, softBody])
     }
-  }
+  }, [physicsWorld])
 
   useEffect(() => {
     if (!physicsWorld) return
 
+    let animationId: number;
     const animate = () => {
       physicsWorld.stepSimulation(1 / 60, 10)
-      requestAnimationFrame(animate)
+      animationId = requestAnimationFrame(animate)
     }
 
-    const animationId = requestAnimationFrame(animate)
+    animate()
 
     return () => {
       cancelAnimationFrame(animationId)
