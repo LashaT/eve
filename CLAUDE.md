@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
+use the .cursorrules file for instructions
+use all MCP's availible
 
 The Project is usually currently Running in a Docker Instance and will require refreshing upon changes if not started already
 

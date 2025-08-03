@@ -3,8 +3,28 @@
     "allow": [
       "mcp__context7__resolve-library-id",
       "mcp__context7__get-library-docs",
-      "Bash(npm run lint)"
+      "Bash(npm run lint)",
+      "Bash(dir \"C:\\Users\\Sickist\\Documents\\GitHub\\BotOnly\\eve\")",
+      "Bash(mkdir:*)",
+      "Bash(copy:*)",
+      "Bash(cp:*)",
+      "Bash(docker-compose:*)",
+      "mcp__playwright__browser_navigate",
+      "Bash(curl:*)",
+      "mcp__playwright__browser_install",
+      "mcp__sequential-thinking__sequentialthinking"
     ],
     "deny": []
+  },
+  "mcpServers": {
+    "sequentialthinking": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "mcp/sequentialthinking"
+      ]
+    }
   }
 }
